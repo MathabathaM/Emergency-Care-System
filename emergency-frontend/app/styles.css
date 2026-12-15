@@ -1,0 +1,299 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", Arial, sans-serif;
+  --color-ecp-navy: #10243b;
+  --color-ecp-navy-light: #183550;
+  --color-ecp-blue: #1f69bd;
+  --color-ecp-green: #16876e;
+  --color-ecp-ink: #1b2c40;
+  --color-ecp-muted: #718096;
+  --color-ecp-line: #e5ebf1;
+  --color-ecp-surface: #f4f7fa;
+  --color-ecp-danger: #db4452;
+}
+
+@layer base {
+  body {
+    @apply m-0 bg-ecp-surface font-sans text-[15px] text-ecp-ink;
+  }
+
+  button,
+  input,
+  select {
+    @apply font-sans;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+}
+
+/* Tailwind component layer keeps the existing semantic JSX classes readable. */
+@layer components {
+  .appShell { @apply flex min-h-screen; }
+  .sidebar { @apply flex w-[246px] shrink-0 flex-col border-r border-ecp-line bg-white; }
+  .brand { @apply flex items-center gap-[11px] px-[22px] pt-6 pb-[18px] font-sans text-sm font-extrabold text-ecp-navy; }
+  .brand small { @apply mt-[3px] block text-[9px] font-semibold tracking-[1.2px] text-[#91a0b1]; }
+  .brandMark { @apply grid size-10 place-items-center rounded-xl bg-gradient-to-br from-[#287acc] to-[#165496] text-[13px] font-bold text-white shadow-[0_6px_16px_#2371c733]; }
+  .brandMark.small { @apply size-[34px] rounded-[10px] text-[13px]; }
+  .workspace { @apply mx-[14px] mt-2 mb-5 flex items-center gap-2 rounded-[9px] border border-[#edf1f5] bg-[#f5f8fb] px-3 py-[11px] text-[13px] text-[#42556b]; }
+  .dot { @apply inline-block size-[7px] rounded-full; }
+  .dot.green { @apply bg-[#15a77f] shadow-[0_0_0_3px_#e5f7f1]; }
+  .dot.offline { @apply bg-[#db4452]; }
+  .sidebar nav { @apply px-3; }
+  .navGroup { @apply px-3 py-[10px] text-[9px] font-bold tracking-[1.2px] text-[#9aa8b6]; }
+  .navItem { @apply my-0.5 flex w-full items-center gap-[11px] rounded-lg border-0 bg-transparent px-3 py-[11px] text-left text-sm text-[#65758a]; }
+  .navItem > span { @apply w-[19px] text-center text-[17px]; }
+  .navItem b { @apply ml-auto rounded-[10px] bg-[#edf3f8] px-[7px] py-0.5 text-[10px]; }
+  .navItem.active { @apply bg-[#eaf3ff] font-bold text-[#1c64ac]; }
+  .navGroup.lower { @apply mt-6; }
+  .connection { @apply mx-[11px] flex items-start gap-[10px] px-[2px] py-3 text-[13px] text-[#3a5065]; }
+  .connection .dot { @apply mt-[3px]; }
+  .connection small,
+  .profileText small { @apply mt-1 block text-[10px] text-[#99a6b4]; }
+  .profile { @apply mt-auto flex items-center gap-[10px] border-t border-ecp-line px-4 py-[15px]; }
+  .avatar { @apply grid size-8 place-items-center rounded-full bg-[#e9f0f8] text-[10px] font-bold text-[#3b6187]; }
+  .profileText { @apply flex-1 text-sm font-semibold; }
+  .iconBtn { @apply border-0 bg-transparent text-xl text-[#8b99a8]; }
+  .mainArea { @apply flex min-w-0 flex-1 flex-col px-8; }
+  .topbar { @apply flex min-h-[120px] items-center justify-between border-b border-ecp-line; }
+  .crumb { @apply mb-2 text-xs text-[#98a5b3]; }
+  .crumb span { @apply px-[6px] text-[#c3cbd4]; }
+  .topbar h1 { @apply m-0 font-sans text-[32px] font-bold text-ecp-navy; }
+  .topActions { @apply flex items-center gap-[10px]; }
+  .liveTag { @apply mr-[6px] flex items-center gap-1.5 text-[11px] font-bold tracking-[0.8px] text-ecp-green; }
+  .liveTag i { @apply size-[6px] rounded-full bg-[#17a17b]; }
+  .primary,
+  .outline { @apply rounded-[7px] px-[14px] py-[10px] text-sm font-bold transition duration-150; }
+  .primary { @apply border border-ecp-blue bg-ecp-blue text-white shadow-[0_2px_5px_#1f69bd25]; }
+  .primary:disabled { @apply cursor-wait opacity-[0.55]; }
+  .outline { @apply border border-[#d9e1e9] bg-white text-[#52667c]; }
+  .full { @apply w-full justify-center; }
+  .metricRow { @apply grid grid-cols-4 gap-[13px] py-[19px]; }
+  .metricRow.threeMetrics { @apply grid-cols-3; }
+  .metric { @apply min-h-[86px] rounded-[9px] border border-ecp-line bg-white px-[17px] py-[15px]; }
+  .metric span { @apply text-xs font-bold tracking-[0.7px] text-[#8695a5]; }
+  .metric strong { @apply my-[6px] mt-[6px] mb-0.5 block font-sans text-[23px] font-extrabold text-ecp-navy; }
+  .metric small { @apply text-[10px] text-[#98a5b3]; }
+  .contentGrid { @apply grid min-h-[400px] flex-1 grid-cols-[minmax(450px,1fr)_300px] gap-4; }
+  .queueCard,
+  .detailCard { @apply overflow-hidden rounded-[10px] border border-ecp-line bg-white; }
+  .cardHead { @apply flex items-center justify-between border-b border-ecp-line px-[19px] py-[17px]; }
+  .cardHead h2,
+  .detailHead h2 { @apply m-0 font-sans text-xl font-bold text-ecp-navy; }
+  .cardHead p { @apply mt-[5px] mb-0 text-[13px] text-[#96a3b0]; }
+  .countPill { @apply rounded-[5px] bg-[#f3f6f9] px-2 py-1.5 text-[9px] font-bold tracking-[0.5px] text-[#77899c]; }
+  .caseRow { @apply relative flex w-full items-stretch border-0 border-b border-[#edf1f5] bg-white p-0 text-left text-inherit; }
+  .priorityBar { @apply w-[3px] shrink-0 bg-[#f2ab3b]; }
+  .priorityBar.immediate { @apply bg-ecp-danger; }
+  .priorityBar.routine { @apply bg-[#42a88c]; }
+  .caseMain { @apply min-w-0 flex-1 px-[14px] pt-[14px] pb-[13px]; }
+  .caseTop { @apply flex items-center gap-2; }
+  .caseTop strong { @apply font-sans text-sm font-semibold text-[#1c3046]; }
+  .priorityBadge { @apply inline-flex items-center rounded px-1.5 py-1 text-[8px] font-bold tracking-[0.25px]; }
+  .priorityBadge.immediate { @apply bg-[#fff0f0] text-[#bd303e]; }
+  .priorityBadge.urgent { @apply bg-[#fff7e8] text-[#98600b]; }
+  .priorityBadge.routine { @apply bg-[#e9f8f2] text-[#167a62]; }
+  .status { @apply ml-auto text-[8px] capitalize text-[#75879a]; }
+  .caseSummary { @apply my-[9px] overflow-hidden text-ellipsis whitespace-nowrap text-sm text-[#54677b]; }
+  .caseSummary span { @apply px-1 text-[#c1cad3]; }
+  .caseMeta { @apply flex gap-[14px] text-xs text-[#9aa7b4]; }
+  .chevron { @apply self-center px-[14px] text-[21px] text-[#a3afbb]; }
+  .empty { @apply flex h-[310px] flex-col items-center justify-center text-center text-[#9aa7b4]; }
+  .emptyIcon { @apply grid size-[39px] place-items-center rounded-full bg-[#edf8f4] text-lg text-[#21836b]; }
+  .empty h3,
+  .detailEmpty h3 { @apply mt-[13px] mb-[5px] font-sans text-lg font-semibold text-[#34495f]; }
+  .empty p,
+  .detailEmpty p { @apply mb-[15px] max-w-[280px] text-sm leading-[1.6]; }
+  .detailCard { @apply overflow-y-auto p-4; }
+  .detailHead { @apply mb-3 flex items-center justify-between; }
+  .eyebrow { @apply text-[8px] font-bold tracking-[1.15px] text-[#8293a4]; }
+  .detailHead h2 { @apply mt-[5px] text-xl; }
+  .detailSection { @apply border-b border-[#edf1f5] py-[13px]; }
+  .detailSection label,
+  .detailAction label,
+  .timeline > label { @apply mb-[7px] block text-xs font-bold tracking-[0.8px] text-[#96a4b1]; }
+  .detailSection strong { @apply block text-sm text-[#30445a]; }
+  .detailSection small { @apply mt-[5px] block text-xs text-[#97a4b1]; }
+  .caseMap { @apply mt-[10px]; }
+  .caseMap iframe { @apply block h-40 w-full rounded-[7px] border border-ecp-line; }
+  .caseMap a { @apply mt-1.5 inline-block text-xs text-[#286b8c]; }
+  .alertBox { @apply mt-3 rounded-[7px] border border-[#f7e8c9] bg-[#fff8eb] p-[10px] text-sm text-[#805813]; }
+  .alertBox p { @apply mt-[5px] mb-0 text-[13px]; }
+  .detailAction { @apply pt-[13px]; }
+  .detailAction select { @apply mb-2 w-full rounded-md border border-[#dfe6ed] bg-white p-[9px] text-sm text-[#45596f]; }
+  .spaced { @apply mt-[10px]; }
+  .timeline { @apply mt-4 border-t border-ecp-line pt-[14px]; }
+  .timelineItem { @apply flex gap-[9px] py-[9px]; }
+  .timelineItem i { @apply mt-[3px] size-[7px] rounded-full bg-[#4785c4] shadow-[0_0_0_3px_#edf4fb]; }
+  .timelineItem strong { @apply block text-sm capitalize text-[#485b70]; }
+  .timelineItem small { @apply mt-1 block text-xs text-[#9aa8b5]; }
+  .detailEmpty { @apply flex h-full min-h-[350px] flex-col items-center justify-center text-center text-[#9aa7b4]; }
+  .detailIcon { @apply grid size-[37px] place-items-center rounded-[9px] bg-[#f1f6fb] text-[19px] text-[#4785c4]; }
+  .footer { @apply flex justify-between px-px py-[15px] text-xs text-[#a0abb6]; }
+  .footer b { @apply px-[5px] text-[#d1d8df]; }
+  .errorBanner,
+  .errorBox { @apply mt-3 rounded-[7px] border border-[#f6d2d5] bg-[#fff0f0] px-3 py-[10px] text-[11px] text-[#a7313b]; }
+  .notice { @apply mt-3 flex justify-between rounded-md bg-[#e9f8f2] px-3 py-[9px] text-[10px] text-[#167a62]; }
+  .notice button { @apply border-0 bg-transparent text-[17px] text-inherit; }
+  .modalBackdrop { @apply fixed inset-0 z-[4] grid place-items-center bg-[#11253a73] p-5; }
+  .modal { @apply w-full max-w-[620px] rounded-xl bg-white p-[23px] shadow-[0_20px_70px_#10243b33]; }
+  .modalHead { @apply flex items-start justify-between; }
+  .modalHead h2 { @apply my-[6px] font-sans text-xl font-extrabold text-ecp-navy; }
+  .muted { @apply text-[11px] leading-[1.6] text-[#8998a8]; }
+  .formGrid { @apply mt-4 grid grid-cols-2 gap-[13px]; }
+  .modal label,
+  .loginForm label,
+  .requestForm label { @apply block text-sm font-semibold text-[#53677b]; }
+  .modal input,
+  .modal select,
+  .loginForm input,
+  .requestForm input,
+  .requestForm select { @apply mt-1.5 block w-full rounded-md border border-[#dfe6ed] bg-white p-[10px] text-sm text-[#34485d] outline-none; }
+  .modalFoot { @apply mt-[22px] flex justify-end gap-2; }
+  .loginPage { @apply grid min-h-screen grid-cols-2 bg-white; }
+  .loginPanel { @apply my-auto ml-[clamp(32px,5vw,64px)] w-[min(405px,calc(100%-48px))] py-9; }
+  .loginPanel .brandMark { @apply mb-[27px]; }
+  .loginPanel h1 { @apply my-[11px] font-sans text-[34px] leading-[1.2] font-extrabold tracking-[-1.1px] text-ecp-navy; }
+  .loginPanel > .muted { @apply mb-[26px] text-[15px]; }
+  .loginForm { @apply grid gap-[15px]; }
+  .loginForm input { @apply p-3; }
+  .loginForm .primary { @apply mt-1 p-3; }
+  .patientLink { @apply mt-[21px] block text-[13px] text-[#3976b1] no-underline; }
+  .loginAside { @apply relative col-start-2 row-start-1 flex flex-col justify-between overflow-hidden bg-[radial-gradient(circle_at_85%_15%,#254f71_0,transparent_33%),linear-gradient(145deg,#11283f,#0d1c2d)] px-[9%] py-[9vh] text-white; }
+  .loginAside:after { content: ""; @apply pointer-events-none absolute -right-[170px] bottom-[10%] size-[420px] rounded-full border border-white/[0.07] shadow-[0_0_0_55px_#ffffff08,0_0_0_110px_#ffffff05]; }
+  .loginAside h2 { @apply my-[13px] font-sans text-[38px] leading-[1.15] font-extrabold tracking-[-1px]; }
+  .loginAside p { @apply max-w-[330px] text-[15px] leading-[1.7] text-[#b3c2d0]; }
+  .eyebrow.light { @apply text-[#8fb9e2]; }
+  .pulse { @apply size-[10px] rounded-full bg-[#4ed4ad] shadow-[0_0_0_9px_#4ed4ad22]; }
+  .asideFooter { @apply text-[9px] tracking-[1px] text-[#7e92a6]; }
+  .requestPage { @apply min-h-screen bg-ecp-surface px-5 pb-[50px]; }
+  .requestHeader { @apply mx-auto flex h-[72px] max-w-[1000px] items-center justify-between text-[11px] text-[#718296]; }
+  .requestHeader .brand { @apply p-0; }
+  .requestCard { @apply mx-auto my-8 w-full max-w-[570px] rounded-xl border border-ecp-line bg-white p-[30px] shadow-[0_8px_30px_#16355308]; }
+  .requestCard h1 { @apply my-2 font-sans text-[28px] font-bold text-ecp-navy; }
+  .requestCard > p { @apply text-[15px] leading-[1.7] text-[#7c8c9d]; }
+  .locationButton { @apply my-[13px] w-full rounded-[7px] border border-dashed border-[#82a8cd] bg-[#f1f7fd] p-[13px] text-sm font-bold text-[#2468a8]; }
+  .locationButton.located { @apply border-solid bg-[#edf8f4] text-ecp-green; }
+  .requestForm { @apply grid gap-[13px]; }
+  .requestForm .formGrid { @apply m-0; }
+  .requestForm .primary { @apply mt-[5px] p-[13px]; }
+  .disclaimer { @apply mt-[18px] block text-xs leading-[1.6] text-[#9aa6b2]; }
+  .requestCard.success { @apply p-10 text-center; }
+  .successIcon { @apply mx-auto mb-[17px] grid size-12 place-items-center rounded-full bg-[#e8f8f1] text-[22px] text-[#19856d]; }
+  .caseNumber { @apply font-sans text-[23px] font-extrabold text-[#1c69b1]; }
+  .requestCard.success .outline { @apply mt-3 inline-block; }
+
+  .dispatchMapPanel { @apply mx-[22px] mb-5 overflow-hidden rounded-[14px] border border-ecp-line bg-white; }
+  .dispatchMapHeading { @apply flex items-center justify-between px-[18px] pt-4 pb-3; }
+  .dispatchMapHeading h3 { @apply my-1 text-base; }
+  .mapCount { @apply text-xs text-[#657084]; }
+  .dispatchMapCanvas { @apply block h-[330px] w-full border-0 bg-[#eef2f7]; }
+  .mapLegend { @apply flex items-center gap-5 px-[18px] py-3 text-xs text-[#475467]; }
+  .mapLegend span { @apply inline-flex items-center gap-[7px]; }
+  .mapLegend a { @apply ml-auto text-[#147c67]; }
+  .mapDot { @apply size-[9px] rounded-full; }
+  .mapFreshness { @apply flex flex-wrap gap-x-[18px] gap-y-2 px-[18px] pb-[14px] text-[11px] text-[#667085]; }
+  .mapFreshness .stalePoint { @apply text-[#a34029]; }
+  .mapFreshness .freshPoint { @apply text-[#28785e]; }
+  .pickupDot { @apply bg-[#d74343]; }
+  .ambulanceDot { @apply bg-[#178b72]; }
+  .mapNote { @apply m-0 px-[18px] pb-[14px] text-xs text-[#667085]; }
+  .opsDistribution { @apply mx-[22px] mb-[18px] grid grid-cols-3 gap-3; }
+  .opsDistribution > div { @apply flex flex-col gap-[7px] rounded-xl border border-ecp-line bg-white px-4 py-[14px]; }
+  .opsDistribution span { @apply text-[11px] uppercase tracking-[0.06em] text-[#667085]; }
+  .opsDistribution b { @apply text-[13px] text-[#283044]; }
+  .opsDistribution small { @apply leading-[1.4] text-[#9f2f2f]; }
+  .opsDistribution .deliveryFailure { @apply border-[#f2c1b7] bg-[#fff8f6]; }
+  .securityPanel,
+  .userAdminPanel { @apply m-6 rounded-2xl border border-ecp-line bg-white p-[26px]; }
+  .securityPanel h2,
+  .userAdminPanel h2 { @apply mt-1 mb-3; }
+  .securityPanel p { @apply max-w-[720px] leading-[1.6] text-[#667085]; }
+  .secretCode { @apply inline-block rounded-lg bg-[#f2f5f8] px-[14px] py-[10px] font-mono tracking-[0.12em]; }
+  .accountTable { @apply mt-5 w-full border-collapse; }
+  .accountTable th,
+  .accountTable td { @apply border-b border-[#edf0f4] px-[10px] py-3 text-left text-[13px]; }
+  .accountTable select { @apply max-w-[210px]; }
+  .accountForm { @apply grid grid-cols-[repeat(4,minmax(130px,1fr))_auto] items-end gap-[10px]; }
+  .accountForm label { @apply grid gap-[5px] text-xs text-[#667085]; }
+  .accountForm input,
+  .accountForm select { @apply w-full; }
+  .breakGlassForm { @apply mt-4 grid gap-3; }
+  .crewReadiness { @apply mx-[22px] mb-[18px] flex flex-wrap items-center justify-between gap-[18px] rounded-xl border border-[#ead4a0] bg-[#fffbef] px-[18px] py-4; }
+  .crewReadiness h3 { @apply my-[5px] text-[15px]; }
+  .crewReadiness p { @apply m-0 text-xs text-[#667085]; }
+  .readinessChecks { @apply flex flex-wrap gap-[14px]; }
+  .readinessChecks label { @apply inline-flex items-center gap-[5px] text-xs; }
+  .errorText { @apply text-[#a92b2b]; }
+}
+
+@media (hover: hover) {
+  .primary:hover { @apply bg-[#195da9]; }
+  .outline:hover { @apply border-[#94aac0]; }
+  .caseRow:hover,
+  .caseRow.selected { @apply bg-[#f8fbff]; }
+}
+
+.modal input:focus,
+.modal select:focus,
+.loginForm input:focus,
+.requestForm input:focus,
+.requestForm select:focus { @apply border-[#5b94d0] shadow-[0_0_0_3px_#e9f2fc]; }
+
+@media (max-width: 1050px) {
+  .sidebar { @apply w-[210px]; }
+  .mainArea { @apply px-5; }
+  .contentGrid { @apply grid-cols-[minmax(400px,1fr)_275px]; }
+  .metricRow { @apply gap-2; }
+  .metric { @apply p-[13px]; }
+  .metric span { @apply text-[8px]; }
+}
+
+@media (max-width: 800px) {
+  .sidebar { @apply w-16; }
+  .brand { @apply px-[14px] py-4; }
+  .brand > span:not(.brandMark),
+  .workspace,
+  .navGroup,
+  .navItem:not(.active),
+  .navItem { @apply text-[0px]; }
+  .navItem { @apply justify-center p-3; }
+  .navItem > span { @apply text-[17px]; }
+  .navItem b,
+  .connection,
+  .profileText,
+  .profile .iconBtn { @apply hidden; }
+  .profile { @apply justify-center px-0 py-[13px]; }
+  .contentGrid { @apply grid-cols-1; }
+  .detailCard { @apply min-h-[300px]; }
+  .metricRow { @apply grid-cols-2; }
+  .metricRow.threeMetrics { @apply grid-cols-2; }
+  .topbar { @apply flex-col items-start gap-[14px] py-6; }
+  .mainArea { @apply px-[14px]; }
+  .loginPage { @apply grid-cols-1; }
+  .loginPanel { @apply col-start-1 m-auto; }
+  .loginAside { @apply hidden; }
+  .opsDistribution,
+  .accountForm { @apply grid-cols-1; }
+  .accountTable { @apply block overflow-x-auto; }
+}
+
+@media (max-width: 520px) {
+  .sidebar { @apply w-[54px]; }
+  .topActions { @apply w-full gap-[6px]; }
+  .topActions .outline span { @apply hidden; }
+  .topActions .primary { @apply flex-1; }
+  .liveTag { @apply mr-auto; }
+  .topbar h1 { @apply text-2xl; }
+  .caseMeta { @apply flex-wrap gap-[6px]; }
+  .caseMeta span { @apply text-[8px]; }
+  .mainArea { @apply px-[10px]; }
+  .contentGrid { @apply min-h-0; }
+  .formGrid { @apply grid-cols-1; }
+  .modal { @apply p-[18px]; }
+  .requestCard { @apply px-[18px] py-[22px]; }
+  .footer { @apply flex-col gap-[10px]; }
+}
