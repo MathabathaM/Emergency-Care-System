@@ -45,5 +45,14 @@
     "eslint": "^9.39.1",
     "typescript-eslint": "^8.48.1"
   },
-  "packageManager": "pnpm@11.25.0"
+  "packageManager": "pnpm@11.25.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "@scarf/scarf",
+      "esbuild",
+      "prisma"
+    ]
+  }
 }

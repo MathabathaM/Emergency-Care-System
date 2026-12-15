@@ -22,11 +22,15 @@ Set strong values for `JWT_SECRET` and `MFA_ENCRYPTION_KEY` in `.env`. Keep `DAT
 ```bash
 docker compose up -d
 pnpm install
+pnpm approve-builds --all
+pnpm install
 pnpm db:generate
 pnpm db:migrate
 pnpm db:seed
 pnpm start:dev
 ```
+
+If `pnpm` prints `ERR_PNPM_IGNORED_BUILDS`, run `pnpm approve-builds --all` then `pnpm install` again before migrate/seed/start.
 
 - API: http://localhost:4000/api
 - Health: http://localhost:4000/api/health
