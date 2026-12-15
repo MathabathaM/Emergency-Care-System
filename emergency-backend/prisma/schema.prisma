@@ -1,0 +1,309 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  CALL_HANDLER
+  CLINICAL_SUPERVISOR
+  AMBULANCE_CREW
+  HOSPITAL_RECEPTION
+  CLINICIAN
+  DUTY_COORDINATOR
+  WARD_MANAGER
+  SYSTEM_ADMIN
+}
+
+enum CaseStatus {
+  RECEIVED
+  CALLBACK_CONFIRMED
+  TRIAGED
+  ASSIGNED
+  ACCEPTED
+  DEPARTED
+  AT_SCENE
+  ASSESSED
+  TRANSPORTING
+  AT_HOSPITAL
+  HANDOVER_ACCEPTED
+  CLOSED
+}
+
+enum Priority {
+  IMMEDIATE
+  URGENT
+  ROUTINE
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  ASSIGNED
+  TRAVELLING
+  AT_SCENE
+  TRANSPORTING
+  AT_HOSPITAL
+  CLEANING
+  OFF_DUTY
+}
+
+enum SpaceStatus {
+  REQUESTED
+  ALLOCATED
+  PREPARING
+  READY
+  UNAVAILABLE
+}
+
+model User {
+  id                 String                 @id @default(cuid())
+  displayName        String                 @unique
+  role               Role
+  passwordHash       String?
+  active             Boolean                @default(true)
+  mfaEnabled         Boolean                @default(false)
+  mfaSecret          String?
+  createdAt          DateTime               @default(now())
+  hospitalId         String?
+  hospital           Hospital?              @relation(fields: [hospitalId], references: [id])
+  crewAmbulance      Ambulance?             @relation("AmbulanceCrew")
+  ownedCases         EmergencyCase[]        @relation("CaseOwner")
+  events             CaseEvent[]
+  audits             AuditRecord[]
+  createdPreAlerts   PreAlert[]             @relation("PreAlertSender")
+  receivedPreAlerts  PreAlert[]             @relation("PreAlertReceiver")
+  escalatedPreAlerts PreAlert[]             @relation("PreAlertOwner")
+  refreshTokens      RefreshToken[]
+  locations          LocationUpdate[]
+  notifications      NotificationDelivery[]
+  breakGlasses       BreakGlassAccess[]
+}
+
+model EmergencyCase {
+  id                    String                 @id @default(cuid())
+  caseNumber            String                 @unique
+  regionCode            String                 @default("JHB")
+  regionSequence        Int
+  status                CaseStatus             @default(RECEIVED)
+  priority              Priority               @default(URGENT)
+  ownerId               String
+  owner                 User                   @relation("CaseOwner", fields: [ownerId], references: [id])
+  callbackNumber        String
+  requesterName         String?
+  symptoms              String[]
+  latitude              Float
+  longitude             Float
+  accuracyMeters        Float
+  address               String?
+  landmark              String?
+  building              String?
+  floor                 String?
+  accessInstructions    String?
+  locationAt            DateTime               @default(now())
+  locationSharingActive Boolean                @default(true)
+  arrivedAt             DateTime?
+  dispatchAssignedAt    DateTime?
+  dispatchResponseDueAt DateTime?
+  ambulanceId           String?
+  ambulance             Ambulance?             @relation(fields: [ambulanceId], references: [id])
+  hospitalId            String?
+  hospital              Hospital?              @relation(fields: [hospitalId], references: [id])
+  preAlert              PreAlert?
+  handover              Handover?
+  events                CaseEvent[]
+  locations             LocationUpdate[]
+  notifications         NotificationDelivery[]
+  breakGlasses          BreakGlassAccess[]
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  closedAt              DateTime?
+
+  @@unique([regionCode, regionSequence])
+  @@index([status, priority, createdAt])
+}
+
+model CaseEvent {
+  id            String        @id @default(cuid())
+  caseId        String
+  emergencyCase EmergencyCase @relation(fields: [caseId], references: [id])
+  actorId       String
+  actor         User          @relation(fields: [actorId], references: [id])
+  type          String
+  description   String
+  metadata      Json?
+  eventAt       DateTime      @default(now())
+  uploadedAt    DateTime      @default(now())
+
+  @@index([caseId, eventAt])
+}
+
+model Ambulance {
+  id                   String           @id @default(cuid())
+  callSign             String           @unique
+  capability           String
+  equipment            String[]
+  status               VehicleStatus    @default(AVAILABLE)
+  lastLatitude         Float?
+  lastLongitude        Float?
+  lastLocationAt       DateTime?
+  readinessConfirmedAt DateTime?
+  crewUserId           String?          @unique
+  crew                 User?            @relation("AmbulanceCrew", fields: [crewUserId], references: [id])
+  assignments          EmergencyCase[]
+  locations            LocationUpdate[]
+  updatedAt            DateTime         @updatedAt
+}
+
+model Hospital {
+  id       String          @id @default(cuid())
+  name     String
+  services String[]
+  users    User[]
+  wards    Ward[]
+  cases    EmergencyCase[]
+}
+
+model Ward {
+  id         String      @id @default(cuid())
+  name       String
+  hospitalId String
+  hospital   Hospital    @relation(fields: [hospitalId], references: [id])
+  spaces     CareSpace[]
+}
+
+model CareSpace {
+  id                String      @id @default(cuid())
+  name              String
+  status            SpaceStatus @default(REQUESTED)
+  assignedStaffName String?
+  staffed           Boolean     @default(false)
+  confirmedBy       String?
+  confirmedAt       DateTime?
+  wardId            String
+  ward              Ward        @relation(fields: [wardId], references: [id])
+}
+
+model PreAlert {
+  id                 String        @id @default(cuid())
+  caseId             String        @unique
+  emergencyCase      EmergencyCase @relation(fields: [caseId], references: [id])
+  senderId           String
+  sender             User          @relation("PreAlertSender", fields: [senderId], references: [id])
+  receiverId         String?
+  receiver           User?         @relation("PreAlertReceiver", fields: [receiverId], references: [id])
+  receivingClinician String?
+  escalationOwnerId  String?
+  escalationOwner    User?         @relation("PreAlertOwner", fields: [escalationOwnerId], references: [id])
+  service            String
+  urgency            Priority
+  supportNeeds       String
+  etaMinutes         Int?
+  sentAt             DateTime      @default(now())
+  acknowledgedAt     DateTime?
+  escalationCount    Int           @default(0)
+  escalatedAt        DateTime?
+}
+
+model Handover {
+  id                  String        @id @default(cuid())
+  caseId              String        @unique
+  emergencyCase       EmergencyCase @relation(fields: [caseId], references: [id])
+  receivingClinician  String
+  outstandingConcerns String?
+  arrivedAt           DateTime
+  acceptedAt          DateTime      @default(now())
+  recordedBy          String
+}
+
+model AuditRecord {
+  id         String   @id @default(cuid())
+  actorId    String
+  actor      User     @relation(fields: [actorId], references: [id])
+  action     String
+  entityType String
+  entityId   String
+  reason     String?
+  eventAt    DateTime @default(now())
+  uploadedAt DateTime @default(now())
+
+  @@index([entityType, entityId, eventAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model LocationUpdate {
+  id             String         @id @default(cuid())
+  caseId         String?
+  emergencyCase  EmergencyCase? @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  ambulanceId    String?
+  ambulance      Ambulance?     @relation(fields: [ambulanceId], references: [id], onDelete: Cascade)
+  actorId        String
+  actor          User           @relation(fields: [actorId], references: [id])
+  latitude       Float
+  longitude      Float
+  accuracyMeters Float
+  recordedAt     DateTime
+  uploadedAt     DateTime       @default(now())
+
+  @@index([caseId, recordedAt])
+  @@index([ambulanceId, recordedAt])
+}
+
+model NotificationDelivery {
+  id             String        @id @default(cuid())
+  caseId         String
+  emergencyCase  EmergencyCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  ownerId        String
+  owner          User          @relation(fields: [ownerId], references: [id])
+  type           String
+  status         String        @default("SENT")
+  sentAt         DateTime      @default(now())
+  deliveredAt    DateTime?
+  acknowledgedAt DateTime?
+  failedAt       DateTime?
+  failureReason  String?
+
+  @@index([ownerId, status, sentAt])
+  @@index([caseId, sentAt])
+}
+
+model BreakGlassAccess {
+  id            String        @id @default(cuid())
+  caseId        String
+  emergencyCase EmergencyCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  reason        String
+  createdAt     DateTime      @default(now())
+  expiresAt     DateTime
+  reviewedAt    DateTime?
+  reviewNote    String?
+
+  @@index([userId, caseId, expiresAt])
+  @@index([reviewedAt, createdAt])
+}
+
+model IdempotencyRecord {
+  key        String   @id
+  resourceId String
+  createdAt  DateTime @default(now())
+}
+
+model CaseSequence {
+  regionCode String @id
+  value      Int    @default(0)
+}
