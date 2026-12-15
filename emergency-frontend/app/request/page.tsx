@@ -1,7 +1,7 @@
 "use client";
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+const API = process.env.NEXT_PUBLIC_API_URL || "/api";
 export default function RequestHelp() {
   const [location, setLocation] = useState<{
     latitude: number;
@@ -64,11 +64,13 @@ export default function RequestHelp() {
       if (!r.ok) throw new Error(data.message || "Request could not be sent");
       setSubmitted(data.caseNumber);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Could not connect to emergency service",
-      );
+      const message =
+        err instanceof TypeError
+          ? `Cannot reach the API (${API}). Start the backend with pnpm start:dev and confirm http://localhost:4000/api/health.`
+          : err instanceof Error
+            ? err.message
+            : "Could not connect to emergency service";
+      setError(message);
     } finally {
       setBusy(false);
     }

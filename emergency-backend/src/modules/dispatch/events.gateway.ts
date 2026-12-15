@@ -11,10 +11,19 @@ import { createClient } from "redis";
 import { AuthService } from "../auth/auth.service";
 import { PrismaService } from "../../prisma.service";
 
+const socketOrigins = (
+  process.env.WEB_ORIGIN ?? "http://localhost:3000,http://localhost:3001"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 @Injectable()
 @WebSocketGateway({
   namespace: "/ops",
-  cors: { origin: process.env.WEB_ORIGIN ?? "http://localhost:3000" },
+  cors: {
+    origin: socketOrigins.length === 1 ? socketOrigins[0] : socketOrigins,
+  },
 })
 export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server!: Server;

@@ -45,7 +45,7 @@ async function bootstrap() {
   });
   app.setGlobalPrefix("api");
   const allowedOrigins = new Set(
-    (process.env.WEB_ORIGIN ?? "http://localhost:3000")
+    (process.env.WEB_ORIGIN ?? "http://localhost:3000,http://localhost:3001")
       .split(",")
       .map((origin) => origin.trim())
       .filter(Boolean),

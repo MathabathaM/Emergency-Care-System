@@ -3,8 +3,22 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "re
 import { io } from "socket.io-client";
 import DispatchMap from "./dispatch-map";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+const API = process.env.NEXT_PUBLIC_API_URL || "/api";
+const WS_BASE =
+  process.env.NEXT_PUBLIC_WS_URL ||
+  (API.startsWith("/") ? "http://localhost:4000" : API.replace(/\/api\/?$/, ""));
 let sessionRefresh: Promise<any> | null = null;
+function apiUnreachableMessage() {
+  return `Cannot reach the API (${API}). Start the backend with pnpm start:dev and confirm http://localhost:4000/api/health.`;
+}
+async function fetchApi(path: string, options?: RequestInit) {
+  try {
+    return await fetch(`${API}${path}`, options);
+  } catch (err) {
+    if (err instanceof TypeError) throw new Error(apiUnreachableMessage());
+    throw err;
+  }
+}
 type CaseItem = {
   id: string;
   caseNumber: string;
@@ -91,7 +105,7 @@ async function call(path: string, token: string, options: RequestInit = {}) {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
-  let res = await fetch(`${API}${path}`, {
+  let res = await fetchApi(path, {
     ...options,
     headers,
   });
@@ -100,7 +114,7 @@ async function call(path: string, token: string, options: RequestInit = {}) {
       if (!sessionRefresh) sessionRefresh = (async () => {
         const session = JSON.parse(localStorage.getItem("ecp_session") || "null");
         if (!session?.refreshToken) throw new Error("No refresh session");
-        const renewed = await fetch(`${API}/auth/refresh`, {
+        const renewed = await fetchApi("/auth/refresh", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ refreshToken: session.refreshToken }),
         });
@@ -114,9 +128,10 @@ async function call(path: string, token: string, options: RequestInit = {}) {
       sessionRefresh = null;
       const retryHeaders = new Headers(headers);
       retryHeaders.set("Authorization", `Bearer ${data.accessToken}`);
-      res = await fetch(`${API}${path}`, { ...options, headers: retryHeaders });
-    } catch {
+      res = await fetchApi(path, { ...options, headers: retryHeaders });
+    } catch (err) {
       sessionRefresh = null;
+      if (err instanceof Error && err.message.includes("Cannot reach the API")) throw err;
       localStorage.removeItem("ecp_session");
       window.location.reload();
       throw new Error("Your session expired. Please sign in again.");
@@ -232,8 +247,7 @@ export default function Home() {
   }, [token, refresh]);
   useEffect(() => {
     if (!token) return;
-    const base = API.replace(/\/api\/?$/, "");
-    const socket = io(`${base}/ops`, {
+    const socket = io(`${WS_BASE}/ops`, {
       auth: { token },
       transports: ["websocket"],
     });

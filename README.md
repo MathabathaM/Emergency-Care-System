@@ -49,4 +49,6 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:3001. The UI calls the backend at `NEXT_PUBLIC_API_URL` (default `http://localhost:4000/api`).
+Open http://localhost:3001. By default the UI calls `/api`, which Next.js proxies to `http://localhost:4000`. Keep the backend running or the UI will show a connection error.
+
+If sign-in fails with a fetch/connection error, confirm http://localhost:4000/api/health works, then restart `pnpm start:dev` and `pnpm dev`.
